@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI-Driven Fraud Detection</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>AI-Driven Fraud Detection</h1>
+        <p class="subtitle">Enter transaction details to check fraud risk in real time.</p>
+
+        {% if error %}
+        <div class="alert alert-error">{{ error }}</div>
+        {% endif %}
+
+        <form method="POST" class="form-grid">
+            <label>
+                Amount ($)
+                <input type="number" step="0.01" name="amount" value="{{ request.form.get('amount', 100) }}" required>
+            </label>
+
+            <label>
+                Hour of Day (0-23)
+                <input type="number" min="0" max="23" name="hour_of_day" value="{{ request.form.get('hour_of_day', 14) }}" required>
+            </label>
+
+            <label>
+                Transaction Type
+                <select name="transaction_type">
+                    <option value="purchase">Purchase</option>
+                    <option value="withdrawal">Withdrawal</option>
+                    <option value="transfer">Transfer</option>
+                    <option value="online">Online</option>
+                </select>
+            </label>
+
+            <label>
+                Merchant Category
+                <select name="merchant_category">
+                    <option value="grocery">Grocery</option>
+                    <option value="electronics">Electronics</option>
+                    <option value="travel">Travel</option>
+                    <option value="utilities">Utilities</option>
+                    <option value="entertainment">Entertainment</option>
+                </select>
+            </label>
+
+            <label>
+                Location Risk Score (0-1)
+                <input type="number" step="0.01" min="0" max="1" name="location_risk_score" value="0.2" required>
+            </label>
+
+            <label>
+                Distance From Home (km)
+                <input type="number" step="0.1" name="distance_from_home_km" value="10" required>
+            </label>
+
+            <label>
+                Transactions in Last Hour
+                <input type="number" min="0" name="num_transactions_last_hour" value="1" required>
+            </label>
+
+            <button type="submit">Check Transaction</button>
+        </form>
+
+        {% if result %}
+        <div class="result-card risk-{{ result.risk_level|lower }}">
+            <h2>Prediction Result</h2>
+            <p><strong>Fraud Prediction:</strong> {{ "FRAUD" if result.is_fraud else "LEGITIMATE" }}</p>
+            <p><strong>Fraud Probability:</strong> {{ (result.fraud_probability * 100)|round(2) }}%</p>
+            <p><strong>Risk Level:</strong> {{ result.risk_level }}</p>
+        </div>
+        {% endif %}
+
+        <hr>
+        <details>
+            <summary>API Usage</summary>
+            <pre>POST /api/predict
+Content-Type: application/json
+
+{
+  "amount": 250.00,
+  "hour_of_day": 3,
+  "transaction_type": "withdrawal",
+  "merchant_category": "electronics",
+  "location_risk_score": 0.8,
+  "distance_from_home_km": 300,
+  "num_transactions_last_hour": 5
+}</pre>
+        </details>
+    </div>
+</body>
+</html>
